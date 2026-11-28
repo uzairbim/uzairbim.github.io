@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { profile } from '../data/profile';
 import { expertise } from '../data/expertise';
-import { lab, labShots } from '../data/lab';
+import { lab } from '../data/lab';
 import { url } from '../lib/url';
 import { colour } from '../lib/code';
 import { heroCode } from '../data/heroCode';
@@ -191,18 +191,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
         <p>Each entry says whether it was used on a live project or is still an experiment. Time savings are only quoted where they were measured.</p>
       </div>
-      <div class="lab-grid">
-        <div class="lab-shots">
-          {labShots.map((s) => (
-            <figure class="lab-shot reveal">
-              <img src={url(s.image)} alt={s.alt} loading="lazy" />
-              <figcaption class="label">{s.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <ol class="lab-list">
-          {lab.map((l, i) => (
-            <li class="lab-item reveal">
+      <ol class="lab-list">
+        {lab.map((l, i) => (
+          <li class:list={['lab-item reveal', { 'has-img': l.image }]}>
+            {l.image && (
+              <figure class="lab-fig">
+                <a href={url(l.image)} target="_blank" rel="noopener" aria-label={`Open the full screenshot: ${l.title}`}>
+                  <img src={url(l.image)} alt={l.alt ?? ''} loading="lazy" />
+                </a>
+              </figure>
+            )}
+            <div class="lab-body">
               <div class="lab-top">
                 <span class="tnum">{pad(i + 1)}</span>
                 <span class:list={['status', l.status === 'Experiment' ? 'exp' : 'live']}>{l.status}</span>
@@ -214,10 +213,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 <div><dt>{l.status === 'Experiment' ? 'What it does' : 'Solution'}</dt><dd>{l.solution}</dd></div>
               </dl>
               <ul class="chips">{l.tools.map((t) => <li class="chip">{t}</li>)}</ul>
-            </li>
-          ))}
-        </ol>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -580,13 +579,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* ---------- Automation Lab ---------- */
   .lab { background-color: transparent; }
-  .lab-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: start; }
-  .lab-shots { display: grid; gap: 28px; }
-  .lab-shot { margin: 0; }
-  .lab-shot img { border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
-  .lab-shot figcaption { margin-top: 12px; color: var(--muted); font-size: .66rem; }
   .lab-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
   .lab-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px 30px; }
+  .lab-item.has-img { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
+  .lab-fig { margin: 0; }
+  .lab-fig a { display: block; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; background: #fff; }
+  .lab-fig img { display: block; width: 100%; height: auto; transition: transform .5s var(--ease); }
+  .lab-fig a:hover img { transform: scale(1.02); }
+  .lab-fig a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lab-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .status { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 3px; border: 1px solid; }
   .status.live { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -597,8 +597,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .lab-dl dt { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--bronze-ink); }
   .lab-dl dd { margin: 4px 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.65; }
   @media (max-width: 960px) {
-    .lab-grid { grid-template-columns: 1fr; }
+    .lab-item.has-img { grid-template-columns: 1fr; gap: 20px; }
+    .lab-item { padding: 22px 20px; }
   }
+  @media (prefers-reduced-motion: reduce) { .lab-fig img { transition: none; } }
 
   /* ---------- Career ---------- */
   .career { border-top: 1px solid var(--line); }
