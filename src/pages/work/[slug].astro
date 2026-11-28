@@ -75,6 +75,10 @@ const facts = [
   .hero-img { border-radius: var(--radius); overflow: hidden; margin-bottom: 32px; border: 1px solid var(--line); }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 32px; }
   .gallery img { border-radius: 10px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; border: 1px solid var(--line); }
+  .prose :global(.site-photo) { float: right; width: 300px; margin: 6px 0 16px 28px; }
+  .prose::after { content: ''; display: table; clear: both; }
+  .prose :global(.site-photo img) { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  .prose :global(.site-photo figcaption) { margin-top: 8px; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .pdf { margin-top: 40px; }
   .pdf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .pdf-head h2 { margin: 0; font-size: 1.3rem; }
@@ -84,6 +88,9 @@ const facts = [
   .facts dt { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
   .facts dd { margin: 2px 0 0; font-weight: 500; }
   .facts h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-family: var(--font); }
+  @media (max-width: 640px) {
+    .prose :global(.site-photo) { float: none; width: auto; max-width: 360px; margin: 16px 0; }
+  }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .facts { position: static; order: -1; }
