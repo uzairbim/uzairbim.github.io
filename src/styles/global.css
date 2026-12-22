@@ -130,3 +130,72 @@ a.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var
   html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
   html.js .reveal.in { opacity: 1; transform: none; }
 }
+
+/* ---------- Motion and finish (site-wide) ----------
+   Everything below is decorative. It runs only when motion is allowed,
+   and the page reads the same without it. */
+
+/* Thin progress line under the header that fills as you scroll. */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none;
+  transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent), var(--accent-ink) 60%, var(--bronze-ink));
+}
+
+/* Soft glow that follows the pointer across cards. */
+.spot { position: relative; }
+.spot::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  opacity: 0; transition: opacity .35s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(95, 211, 198, .09), transparent 46%);
+}
+.spot:hover::after { opacity: 1; }
+
+/* Buttons: a light sheen passes over on hover. */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary { box-shadow: 0 8px 24px -12px rgba(59, 191, 178, .55); }
+.btn-primary:hover { box-shadow: 0 12px 30px -12px rgba(59, 191, 178, .7); }
+
+/* Arrow links: underline draws in from the left. */
+.link-arrow {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px; transition: background-size .35s var(--ease);
+}
+.link-arrow:hover { text-decoration: none; background-size: 100% 1px; }
+
+.chip { transition: border-color .25s, color .25s; }
+li:hover > .chips .chip, .chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line-2)); }
+
+/* Inner page headers: a slow teal glow drifts behind the title. */
+.page-hero::before {
+  content: ''; position: absolute; inset: -30%; pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 78% 30%, rgba(59, 191, 178, .10), transparent 70%),
+    radial-gradient(30% 36% at 18% 80%, rgba(192, 143, 95, .07), transparent 70%);
+}
+.page-hero > .container { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: page-in .6s var(--ease) both; }
+  .btn:hover::after { transform: translateX(120%); transition: transform .75s var(--ease); }
+  .page-hero::before { animation: hero-drift 18s ease-in-out infinite alternate; }
+  .page-hero h1, .page-hero p, .page-hero .eyebrow, .page-hero .back { animation: rise-in .8s var(--ease) both; }
+  .page-hero .eyebrow { animation-delay: .05s; }
+  .page-hero h1 { animation-delay: .12s; }
+  .page-hero p { animation-delay: .22s; }
+
+  /* Reveal: fade up with a slight blur, and items that arrive together are staggered. */
+  html.js .reveal { filter: blur(6px); transition: opacity .8s var(--ease), transform .8s var(--ease), filter .8s var(--ease); transition-delay: var(--rd, 0s); }
+  html.js .reveal.in { filter: none; }
+}
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes hero-drift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 3%, 0) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .spot::after { display: none; }
+}
