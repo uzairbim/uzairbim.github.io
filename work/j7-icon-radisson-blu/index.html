@@ -32,7 +32,43 @@
 
     // One drifting symbol. depth (0..1) sets size, speed and brightness,
     // so nearer pieces are bigger, faster and a little brighter.
+    // A few larger, slow pieces are cut construction details: a drywall
+    // partition section (gypsum boards, metal studs, acoustic insulation) and a
+    // slab section (tile and screed, RC slab, ceiling void with a duct, suspended ceiling).
+    function makeDetail(atTop) {
+      var d = 0.5 + Math.random() * 0.5;
+      var L = Math.min(W * 0.46, 130 + d * 70);
+      var dots = [];
+      for (var k = 0; k < 34; k++) dots.push([Math.random(), Math.random(), Math.random() < 0.3]);
+      // Pick a spot that keeps clear of the other details.
+      var y = atTop ? -L * 0.6 : rnd(0, H), x = 0, tries = 0;
+      do {
+        x = rnd(L * 0.6, Math.max(L * 0.6, W - L * 0.6)); tries++;
+        var clear = true;
+        for (k = 0; k < flakes.length; k++) {
+          var o = flakes[k];
+          if (o && o.big && Math.abs(o.x - x) < (o.L + L) * 0.6 && Math.abs(o.y - y) < (o.L + L) * 0.6) { clear = false; break; }
+        }
+      } while (!clear && tries < 8);
+      if (!clear) return null;
+      return {
+        kind: Math.random() < 0.6 ? 'wallsec' : 'slabsec', big: true, L: L, dots: dots,
+        notes: L >= 150,
+        x: x, y: y,
+        s: 16, vy: 7 + d * 8,
+        sway: rnd(6, 12), phase: rnd(0, Math.PI * 2), freq: rnd(0.1, 0.25),
+        rot: rnd(-0.07, 0.07), vr: rnd(-0.012, 0.012),
+        a: 0.32 + d * 0.14, col: TEAL, ox: 0, oy: 0
+      };
+    }
+
     function make(atTop) {
+      var big = 0;
+      for (var k = 0; k < flakes.length; k++) if (flakes[k] && flakes[k].big) big++;
+      if (big < (W < 640 ? 1 : 3) && Math.random() < 0.14) {
+        var det = makeDetail(atTop);
+        if (det) return det;
+      }
       var d = Math.random();
       var isTag = Math.random() < TAG_SHARE;
       var text = isTag ? TAGS[(Math.random() * TAGS.length) | 0] : '';
@@ -123,6 +159,8 @@
           ctx.fillStyle = 'rgba(' + f.col + ',' + Math.min(1, a + 0.12) + ')';
           ctx.font = font(f.fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(f.text, 0, 1); break;
+        case 'wallsec': drawWall(f, a); break;
+        case 'slabsec': drawSlab(f, a); break;
         case 'dim': // dimension line with ticks
           ctx.moveTo(-s, 0); ctx.lineTo(s, 0);
           ctx.moveTo(-s - 3, 3); ctx.lineTo(-s + 3, -3);
@@ -130,6 +168,97 @@
           ctx.moveTo(-s, -h * 0.6); ctx.lineTo(-s, h * 0.6);
           ctx.moveTo(s, -h * 0.6); ctx.lineTo(s, h * 0.6);
           ctx.stroke(); break;
+      }
+    }
+
+    // Helpers for the construction details.
+    function hatchDots(x0, y0, w, h, step, a) {
+      ctx.fillStyle = 'rgba(' + TEAL + ',' + a * 0.8 + ')';
+      for (var x = x0 + step / 2; x < x0 + w; x += step) ctx.fillRect(x, y0 + h / 2 - 0.5, 1, 1);
+    }
+    function breakLine(x, y0, y1) { // the zig-zag that shows a drawing is cut here
+      var m = (y0 + y1) / 2;
+      ctx.moveTo(x, y0 - 6); ctx.lineTo(x, m - 4); ctx.lineTo(x + 4, m - 1); ctx.lineTo(x - 4, m + 2); ctx.lineTo(x, m + 5); ctx.lineTo(x, y1 + 6);
+    }
+    function note(x, y, tx, ty, text, a) { // leader line and a small label
+      ctx.strokeStyle = 'rgba(' + BRONZE + ',' + a * 0.9 + ')'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.lineTo(tx + 6, ty); ctx.stroke();
+      ctx.fillStyle = 'rgba(' + BRONZE + ',' + Math.min(1, a + 0.15) + ')';
+      ctx.font = font(9); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, tx + 9, ty);
+    }
+
+    function drawWall(f, a) {
+      var L = f.L, T = L * 0.3, x0 = -L / 2, x1 = L / 2, y0 = -T / 2, y1 = T / 2, b = T * 0.1;
+      var cy0 = y0 + 2 * b, cy1 = y1 - 2 * b, c = cy1 - cy0, i, x;
+      ctx.fillStyle = 'rgba(11, 17, 24, .6)'; ctx.fillRect(x0 - 6, y0 - 6, L + 12, T + 12);
+      var line = 'rgba(' + TEAL + ',' + a + ')';
+      // Two layers of gypsum board each side.
+      ctx.strokeStyle = line; ctx.lineWidth = 1.1; ctx.beginPath();
+      ctx.rect(x0, y0, L, b); ctx.rect(x0, y0 + b, L, b); ctx.rect(x0, cy1, L, b); ctx.rect(x0, cy1 + b, L, b);
+      ctx.stroke();
+      hatchDots(x0, y0, L, b, 5, a); hatchDots(x0, y0 + b, L, b, 5, a); hatchDots(x0, cy1, L, b, 5, a); hatchDots(x0, cy1 + b, L, b, 5, a);
+      // Acoustic insulation: the wavy batt symbol filling the cavity.
+      ctx.strokeStyle = 'rgba(' + BRONZE + ',' + a * 0.85 + ')'; ctx.lineWidth = 1; ctx.beginPath();
+      var per = c * 0.55, mid = (cy0 + cy1) / 2;
+      for (x = x0; x <= x1; x += 1.5) {
+        var y = mid + Math.sin((x - x0) / per * Math.PI * 2) * c * 0.36;
+        x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // Metal C-studs.
+      ctx.strokeStyle = line; ctx.lineWidth = 1.6; ctx.beginPath();
+      var studs = [0.2, 0.5, 0.8], fl = c * 0.34, lip = c * 0.12;
+      for (i = 0; i < studs.length; i++) {
+        var sx = x0 + L * studs[i];
+        ctx.moveTo(sx + fl, cy0 + lip); ctx.lineTo(sx + fl, cy0 + 0.8); ctx.lineTo(sx, cy0 + 0.8);
+        ctx.lineTo(sx, cy1 - 0.8); ctx.lineTo(sx + fl, cy1 - 0.8); ctx.lineTo(sx + fl, cy1 - lip);
+      }
+      ctx.stroke();
+      ctx.lineWidth = 1; ctx.beginPath(); breakLine(x0 - 2, y0, y1); breakLine(x1 + 2, y0, y1); ctx.stroke();
+      if (f.notes) {
+        note(x0 + L * 0.07, y0 + b * 0.5, x0 + L * 0.07 + 8, y0 - 16, 'GYPSUM BOARD 2\u00D712.5', a);
+        note(x0 + L * 0.8 + 1, cy0 + c * 0.5, x0 + L * 0.8 + 10, y0 - 16, 'METAL STUD', a);
+        note(x0 + L * 0.36, mid, x0 + L * 0.36 + 8, y1 + 16, 'ACOUSTIC INSULATION', a);
+      }
+    }
+
+    function drawSlab(f, a) {
+      var L = f.L, x0 = -L / 2, x1 = L / 2, T = L * 0.16, sc = T * 0.38, vd = L * 0.24;
+      var top = -(sc + T + vd + 4) / 2, sTop = top + sc, sBot = sTop + T, ceil = sBot + vd, i;
+      ctx.fillStyle = 'rgba(11, 17, 24, .6)'; ctx.fillRect(x0 - 6, top - 6, L + 12, ceil - top + 12);
+      var line = 'rgba(' + TEAL + ',' + a + ')';
+      ctx.strokeStyle = line; ctx.lineWidth = 1.1; ctx.beginPath();
+      // Tile and screed, then the RC slab.
+      ctx.moveTo(x0, top); ctx.lineTo(x1, top);
+      ctx.rect(x0, top + 1.5, L, sc - 1.5);
+      ctx.rect(x0, sTop, L, T);
+      ctx.stroke();
+      hatchDots(x0, top + 1.5, L, sc - 1.5, 4, a);
+      // Concrete hatch: scattered aggregate dots and small triangles.
+      ctx.fillStyle = 'rgba(' + TEAL + ',' + a * 0.85 + ')'; ctx.beginPath();
+      for (i = 0; i < f.dots.length; i++) {
+        var px = x0 + 3 + f.dots[i][0] * (L - 6), py = sTop + 3 + f.dots[i][1] * (T - 6);
+        if (f.dots[i][2]) { ctx.moveTo(px, py - 2); ctx.lineTo(px + 2, py + 1.5); ctx.lineTo(px - 2, py + 1.5); ctx.closePath(); }
+        else ctx.rect(px, py, 1.1, 1.1);
+      }
+      ctx.stroke(); ctx.fill();
+      // Hangers, a duct in the ceiling void, and the suspended ceiling.
+      ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath();
+      var hx = [0.12, 0.88];
+      for (i = 0; i < hx.length; i++) { ctx.moveTo(x0 + L * hx[i], sBot); ctx.lineTo(x0 + L * hx[i], ceil - 2); }
+      var dw = L * 0.32, dh = vd * 0.5, dx = x0 + L * 0.3, dy = sBot + vd * 0.18;
+      ctx.rect(dx, dy, dw, dh); ctx.moveTo(dx, dy); ctx.lineTo(dx + dw, dy + dh); ctx.moveTo(dx + dw, dy); ctx.lineTo(dx, dy + dh);
+      ctx.moveTo(x0 + L * 0.74 + vd * 0.17, dy + dh / 2); ctx.arc(x0 + L * 0.74, dy + dh / 2, vd * 0.17, 0, Math.PI * 2);
+      ctx.moveTo(x0, ceil - 2); ctx.lineTo(x1, ceil - 2);
+      ctx.rect(x0, ceil, L, 3);
+      ctx.stroke();
+      ctx.beginPath(); breakLine(x0 - 2, top, ceil + 3); breakLine(x1 + 2, top, ceil + 3); ctx.stroke();
+      if (f.notes) {
+        note(x0 + L * 0.06, top + sc / 2, x0 + L * 0.06 + 8, top - 14, 'TILE + SCREED', a);
+        note(x0 + L * 0.8, sTop + T / 2, x1 + 6, sTop + T / 2, 'RC SLAB', a);
+        note(dx + dw * 0.5, dy + dh * 0.5, dx + dw * 0.5 + 8, ceil + 16, 'DUCT', a);
+        note(x0 + L * 0.06, ceil + 1.5, x0 + L * 0.06 - 2, ceil + 30, 'SUSPENDED CEILING', a);
       }
     }
 
@@ -148,7 +277,7 @@
         // Pieces near the mouse brighten, like a desk lamp over a drawing.
         var target = dd < 40000 ? (1 - Math.sqrt(dd) / 200) * 0.45 : 0;
         f.glow = (f.glow || 0) + (target - (f.glow || 0)) * 0.08;
-        if (f.y - 40 > H) { flakes[i] = f = make(true); }
+        if (f.y - (f.big ? f.L : 40) > H) { flakes[i] = f = make(true); }
         f.px = f.x + Math.sin(f.phase) * f.sway + f.ox; f.py = f.y + f.oy;
         if (f.cool > 0) f.cool -= dt;
       }
