@@ -14,20 +14,37 @@
     var TEAL = '95, 211, 198', BRONZE = '214, 166, 118';
     var LETTERS = 'ABCDEFGH12345678';
     var KINDS = ['beam', 'column', 'grid', 'grid', 'level', 'door', 'section', 'brick', 'cube', 'cube', 'dim'];
+    // Falling name tags: the software, standards and deliverables of my work.
+    // The first few appear more often.
+    var TAGS = [
+      'Revit', 'Revit', 'Navisworks', 'Navisworks', 'BIM', 'BIM', 'ISO 19650', 'ISO 19650',
+      'Dynamo', 'AutoCAD', 'Civil 3D', 'pyRevit', 'DiRoots', 'Revizto', 'ACC', 'BIM 360',
+      'Synchro 4D', 'Aconex', 'Procore', 'Python', 'Revit API', 'IFC', 'BCF', 'LOD 300', 'LOD 400',
+      'BEP', 'CDE', 'MIDP', 'TIDP', 'Clash Detection', '4D / 5D', 'Shop Drawings',
+      'Federated Model', 'Model Checker', 'Families', 'Schedules'
+    ];
+    var TAG_SHARE = 0.4;
 
     function rnd(a, b) { return a + Math.random() * (b - a); }
+    function font(fs) { return '500 ' + fs + 'px "JetBrains Mono", ui-monospace, monospace'; }
+    function measure(text, fs) { ctx.font = font(fs); return ctx.measureText(text).width; }
 
     // One drifting symbol. depth (0..1) sets size, speed and brightness,
     // so nearer pieces are bigger, faster and a little brighter.
     function make(atTop) {
       var d = Math.random();
+      var isTag = Math.random() < TAG_SHARE;
+      var text = isTag ? TAGS[(Math.random() * TAGS.length) | 0] : '';
+      var fs = Math.round(10 + d * 5);  // tag font size, 10 to 15 px
       return {
-        kind: KINDS[(Math.random() * KINDS.length) | 0],
+        kind: isTag ? 'tag' : KINDS[(Math.random() * KINDS.length) | 0],
+        text: text, fs: fs, tw: isTag ? measure(text, fs) : 0,
         x: rnd(0, W), y: atTop ? rnd(-80, -20) : rnd(0, H),
         s: 12 + d * 16,
         vy: 9 + d * 22,
         sway: rnd(8, 22), phase: rnd(0, Math.PI * 2), freq: rnd(0.15, 0.4),
-        rot: rnd(0, Math.PI * 2), vr: rnd(-0.25, 0.25),
+        // Tags stay nearly level so they can be read; symbols tumble freely.
+        rot: isTag ? rnd(-0.12, 0.12) : rnd(0, Math.PI * 2), vr: isTag ? rnd(-0.03, 0.03) : rnd(-0.25, 0.25),
         a: 0.2 + d * 0.34,
         col: Math.random() < 0.78 ? TEAL : BRONZE,
         label: LETTERS[(Math.random() * LETTERS.length) | 0],
@@ -41,7 +58,7 @@
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // About one piece per 42,000 px², kept between 10 and 34.
-      var n = Math.max(10, Math.min(34, Math.round(W * H / 42000)));
+      var n = Math.max(12, Math.min(40, Math.round(W * H / 36000)));
       while (flakes.length < n) flakes.push(make(false));
       flakes.length = n;
     }
@@ -97,6 +114,14 @@
           ctx.moveTo(0, -h); ctx.lineTo(c, -q); ctx.lineTo(c, q); ctx.lineTo(0, h); ctx.lineTo(-c, q); ctx.lineTo(-c, -q); ctx.closePath();
           ctx.moveTo(0, 0); ctx.lineTo(0, h); ctx.moveTo(0, 0); ctx.lineTo(c, -q); ctx.moveTo(0, 0); ctx.lineTo(-c, -q);
           ctx.stroke(); break;
+        case 'tag': // a name tag: rounded outline, dark fill so lines pass behind it
+          var tw = f.tw / 2 + f.fs * 0.75, th = f.fs * 0.95, r = th;
+          ctx.moveTo(-tw + r, -th); ctx.lineTo(tw - r, -th); ctx.arc(tw - r, 0, r, -Math.PI / 2, Math.PI / 2);
+          ctx.lineTo(-tw + r, th); ctx.arc(-tw + r, 0, r, Math.PI / 2, Math.PI * 1.5); ctx.closePath();
+          ctx.fillStyle = 'rgba(11, 17, 24, .72)'; ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(' + f.col + ',' + Math.min(1, a + 0.12) + ')';
+          ctx.font = font(f.fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(f.text, 0, 1); break;
         case 'dim': // dimension line with ticks
           ctx.moveTo(-s, 0); ctx.lineTo(s, 0);
           ctx.moveTo(-s - 3, 3); ctx.lineTo(-s + 3, -3);
@@ -178,6 +203,10 @@
     }
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
     mq.addEventListener && mq.addEventListener('change', function (e) { if (e.matches) { stop(); ctx.clearRect(0, 0, W, H); } });
+    // Re-measure the tags once the monospace web font has loaded.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+      flakes.forEach(function (f) { if (f.kind === 'tag') f.tw = measure(f.text, f.fs); });
+    });
     start();
     requestAnimationFrame(function () { cv.classList.add('on'); });
   })();
