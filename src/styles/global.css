@@ -25,7 +25,16 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--bg); }
+html {
+  -webkit-text-size-adjust: 100%; scroll-behavior: smooth;
+  /* Cozy night-studio light: a cool teal glow top right, a warm desk-lamp glow bottom left. */
+  background:
+    radial-gradient(1100px 760px at 92% -8%, rgba(59, 191, 178, .085), transparent 62%),
+    radial-gradient(900px 700px at -6% 108%, rgba(214, 150, 92, .10), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100%;
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
@@ -61,6 +70,19 @@ p { margin: 0 0 1em; }
 }
 .eyebrow { display: block; margin-bottom: 14px; }
 .eyebrow .num { color: var(--accent-ink); margin-right: 10px; }
+/* Section numbers drawn as Revit grid bubbles, with a dashed grid line that draws out. */
+.eyebrow:has(.num) { display: flex; align-items: center; }
+.eyebrow .num {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent); border-radius: 50%;
+  letter-spacing: 0; font-size: .72rem; margin-right: 12px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent), 0 0 18px -6px var(--accent);
+}
+.eyebrow:has(.num)::after {
+  content: ''; flex: 0 1 90px; height: 0; margin-left: 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--bronze-ink) 60%, transparent);
+  transform-origin: 0 50%;
+}
 .muted { color: var(--muted); }
 
 .btn {
@@ -199,4 +221,11 @@ li:hover > .chips .chip, .chip:hover { border-color: color-mix(in srgb, var(--ac
 @keyframes hero-drift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 3%, 0) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) {
   .spot::after { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal .eyebrow:has(.num)::after { transform: scaleX(0); transition: transform 1s var(--ease) .35s; }
+  html.js .reveal.in .eyebrow:has(.num)::after { transform: scaleX(1); }
+  html.js .reveal .eyebrow .num { transition: transform .7s var(--ease) .1s, box-shadow .7s; transform: scale(.4) rotate(-90deg); }
+  html.js .reveal.in .eyebrow .num { transform: none; }
 }
