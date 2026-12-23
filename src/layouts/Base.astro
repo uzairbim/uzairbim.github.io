@@ -16,6 +16,7 @@ const nav = [
   { href: '/contact/', label: 'Contact' },
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+import AmbientBim from '../components/AmbientBim.astro';
 ---
 <!doctype html>
 <html lang="en">
@@ -38,6 +39,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
+    <AmbientBim />
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href={url('/')}>
