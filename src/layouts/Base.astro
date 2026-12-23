@@ -17,6 +17,10 @@ const nav = [
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 import AmbientBim from '../components/AmbientBim.astro';
+
+// Visitor statistics (GoatCounter: free, no cookies, private dashboard with its own login).
+// Put the site code chosen at goatcounter.com here, e.g. 'uzairbim'. Empty = no tracking.
+const GOATCOUNTER = '';
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +39,9 @@ import AmbientBim from '../components/AmbientBim.astro';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    {GOATCOUNTER && (
+      <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
