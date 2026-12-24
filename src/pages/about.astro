@@ -6,7 +6,7 @@ import { profile } from '../data/profile';
 import { url } from '../lib/url';
 const certs = (await getCollection('certificates')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="About" description={`About ${profile.name}, ${profile.title}.`}>
+<Base title="About" description={`About ${profile.name}, ${profile.title}.`} calm>
   <section class="page-hero blueprint">
     <div class="container">
       <div class="eyebrow">About</div>

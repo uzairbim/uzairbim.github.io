@@ -5,18 +5,22 @@ import Cover from '../../components/Cover.astro';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
-  const work = await getCollection('work', (w) => !w.data.hidden);
-  return work.map((item) => ({ params: { slug: item.id }, props: { item } }));
+  const work = (await getCollection('work', (w) => !w.data.hidden)).sort((a, b) => a.data.order - b.data.order);
+  // Each project links on to the next one, and the last back to the first.
+  return work.map((item, i) => ({ params: { slug: item.id }, props: { item, next: work[(i + 1) % work.length] } }));
 }
-const { item } = Astro.props;
+const { item, next } = Astro.props;
 const d = item.data;
-const { Content } = await render(item);
+const { Content, headings } = await render(item);
+// The article's sections, shown as building levels in the side panel.
+const levels = headings.filter((h) => h.depth === 2);
+const lvl = (i: number) => `L${String(i + 1).padStart(2, '0')}`;
 const facts = [
   ['Role', d.role], ['Client', d.client], ['Location', d.location],
   ['Period', d.period], ['Scope', d.scope], ['Level of detail', d.lod],
 ].filter(([, v]) => v);
 ---
-<Base title={d.title} description={d.summary}>
+<Base title={d.title} description={d.summary} image={d.cover || undefined} calm>
   <section class="page-hero blueprint">
     <div class="container">
       <a class="back" href={url('/work/')}>← All work</a>
@@ -40,6 +44,17 @@ const facts = [
           </div>
         )}
 
+        {next && next.id !== item.id && (
+          <a class="next-proj" href={url(`/work/${next.id}/`)}>
+            <span class="np-text">
+              <span class="np-eyebrow">Next project →</span>
+              <span class="np-title">{next.data.title}</span>
+              <span class="np-sum">{next.data.summary}</span>
+            </span>
+            {next.data.cover && <img src={url(next.data.cover)} alt="" loading="lazy" />}
+          </a>
+        )}
+
         {d.pdf && (
           <div class="pdf">
             <div class="pdf-head">
@@ -53,6 +68,7 @@ const facts = [
         )}
       </div>
 
+      <div class="side">
       <aside class="facts">
         <dl>
           {facts.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
@@ -64,6 +80,17 @@ const facts = [
           </div>
         )}
       </aside>
+        {levels.length > 1 && (
+          <nav class="levels" aria-label="On this page" data-levels>
+            <h3>On this page</h3>
+            <ol>
+              {levels.map((h, i) => (
+                <li><a href={`#${h.slug}`} data-lv={h.slug}><span class="lv-tag">{lvl(i)}</span><span class="lv-name">{h.text}</span></a></li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </div>
     </div>
   </section>
 </Base>
@@ -83,17 +110,77 @@ const facts = [
   .pdf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .pdf-head h2 { margin: 0; font-size: 1.3rem; }
   .pdf object { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  .facts { position: sticky; top: 92px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); display: grid; gap: 20px; }
+  .side { align-self: stretch; display: flex; flex-direction: column; gap: 18px; }
+  .levels { position: sticky; top: 92px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+  .levels h3 { margin: 0; font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-family: var(--font); }
+  .facts { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); display: grid; gap: 20px; }
   .facts dl { margin: 0; display: grid; gap: 14px; }
   .facts dt { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
   .facts dd { margin: 2px 0 0; font-weight: 500; }
   .facts h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-family: var(--font); }
+  .prose :global(h2) { scroll-margin-top: 96px; clear: both; }
+  /* Site photo strip inside the article. */
+  .prose :global(.site-strip) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 8px; clear: both; }
+  .prose :global(.site-strip figure) { margin: 0; }
+  .prose :global(.site-strip img) { width: 100%; height: auto; aspect-ratio: 9 / 14; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; transition: transform .5s var(--ease), box-shadow .5s; }
+  .prose :global(.site-strip a:hover img) { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgba(0,0,0,.9); }
+  .prose :global(.site-strip figcaption) { margin-top: 8px; font-size: .84rem; line-height: 1.5; color: var(--muted); }
+  @media (max-width: 640px) { .prose :global(.site-strip) { grid-template-columns: 1fr; } .prose :global(.site-strip img) { aspect-ratio: 4 / 5; } }
+
+  /* Next project. */
+  .next-proj { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 20px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .3s, transform .4s var(--ease); }
+  .next-proj:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); transform: translateY(-3px); text-decoration: none; }
+  .next-proj img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; transition: transform .6s var(--ease); }
+  .next-proj:hover img { transform: scale(1.04); }
+  .np-text { display: grid; gap: 6px; }
+  .np-eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+  .np-title { font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
+  .np-sum { color: var(--muted); font-size: .94rem; }
+  @media (max-width: 640px) { .next-proj { grid-template-columns: 1fr; } .next-proj img { order: -1; } }
+
+  /* Article sections as building levels; the shaft fills as you read. */
+  .levels ol { list-style: none; margin: 10px 0 0; padding: 0 0 0 16px; position: relative; display: grid; gap: 4px; }
+  .levels ol::before, .levels ol::after { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; }
+  .levels ol::before { background: var(--line-2); }
+  .levels ol::after { background: linear-gradient(var(--accent), var(--bronze-ink)); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
+  .levels a { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 0; color: var(--muted); text-decoration: none; font-size: .86rem; line-height: 1.35; position: relative; transition: color .25s; }
+  .levels a::before { content: ''; position: absolute; left: -16px; top: 50%; width: 10px; height: 0; border-top: 1px solid var(--line-2); }
+  .levels a:hover, .levels a.on { color: var(--ink); }
+  .levels a.on::before { border-top-color: var(--accent); }
+  .lv-tag { font-family: var(--mono); font-size: .7rem; color: var(--bronze-ink); }
+  .levels a.on .lv-tag { color: var(--accent-ink); }
+
   @media (max-width: 640px) {
     .prose :global(.site-photo) { float: none; width: auto; max-width: 360px; margin: 16px 0; }
   }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
-    .facts { position: static; order: -1; }
+    .side { order: -1; }
+    .levels { display: none; }
     .pdf object { height: 60vh; }
   }
 </style>
+
+<script>
+  // Highlight the level you are reading and fill the shaft with your progress.
+  const nav = document.querySelector<HTMLElement>('[data-levels]');
+  const article = document.querySelector<HTMLElement>('.main');
+  if (nav && article) {
+    const ol = nav.querySelector('ol')!;
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-lv]'));
+    const heads = links.map((a) => document.getElementById(a.dataset.lv!)).filter((h): h is HTMLElement => !!h);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = article.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.35 - r.top) / Math.max(1, r.height - innerHeight * 0.35)));
+      ol.style.setProperty('--p', p.toFixed(3));
+      let cur = 0;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
+      links.forEach((a, i) => a.classList.toggle('on', i === cur));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

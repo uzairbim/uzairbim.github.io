@@ -3,8 +3,13 @@ import '../styles/global.css';
 import { profile } from '../data/profile';
 import { url } from '../lib/url';
 
-interface Props { title?: string; description?: string; noindex?: boolean; }
-const { title, description = profile.tagline, noindex = false } = Astro.props;
+// image: the picture shown when a page is shared on LinkedIn, WhatsApp and so on.
+// calm: fewer, fainter falling BIM pieces, for pages with long text.
+interface Props { title?: string; description?: string; noindex?: boolean; image?: string; calm?: boolean; }
+const { title, description = profile.tagline, noindex = false, image = '/og-card.jpg', calm = false } = Astro.props;
+const site = (Astro.site?.toString() || '').replace(/\/$/, '');
+const pageUrl = site + Astro.url.pathname;
+const imageUrl = /^https?:/.test(image) ? image : site + url(image);
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.title}`;
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [
@@ -32,6 +37,15 @@ const GOATCOUNTER = 'uzairbim';
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={`${profile.name}, BIM Engineer and BIM Coordinator`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <link rel="canonical" href={pageUrl} />
     <meta name="theme-color" content="#0B1118" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <script is:inline>document.documentElement.classList.add('js');</script>
@@ -43,7 +57,7 @@ const GOATCOUNTER = 'uzairbim';
       <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>
     )}
   </head>
-  <body>
+  <body class={calm ? 'calm' : undefined}>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <AmbientBim />

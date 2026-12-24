@@ -12,7 +12,7 @@ const d = post.data;
 const { Content } = await render(post);
 const date = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title={d.title} description={d.description}>
+<Base title={d.title} description={d.description} calm>
   <article>
     <header class="page-hero blueprint">
       <div class="container narrow">
