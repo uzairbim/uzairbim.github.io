@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { profile } from '../data/profile';
 import { expertise } from '../data/expertise';
-import { lab } from '../data/lab';
+import { labFeature, lab } from '../data/lab';
 import { families } from '../data/families';
 import { url } from '../lib/url';
 import { colour } from '../lib/code';
@@ -192,6 +192,36 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
         <p>Each entry says whether it was used on a live project or is still an experiment. Time savings are only quoted where they were measured.</p>
       </div>
+      <article class="lab-feature reveal" aria-labelledby="lab-feature-title">
+        <div class="lf-head">
+          <span class="status live">{labFeature.status}</span>
+          <span class="lf-flag">Featured · Claude skill</span>
+        </div>
+        <h3 id="lab-feature-title">{labFeature.title}</h3>
+        <p class="lab-ctx">{labFeature.context}</p>
+        <ol class="lf-flow" aria-label="How it works">
+          {labFeature.steps.map((st) => <li><b>{st.k}</b><span>{st.t}</span></li>)}
+        </ol>
+        <div class="lf-pair">
+          {[labFeature.before, labFeature.after].map((im, i) => (
+            <figure class:list={['lf-fig', i ? 'out' : 'in']}>
+              <a href={url(im.src)} target="_blank" rel="noopener" aria-label={`Open the full image: ${im.label}`}>
+                <img src={url(im.src)} alt={im.alt} loading="lazy" />
+              </a>
+              <figcaption>{im.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="lf-text">
+          <dl class="lab-dl">
+            <div><dt>Problem</dt><dd>{labFeature.problem}</dd></div>
+            <div><dt>What it does</dt><dd><ul class="lf-points">{labFeature.points.map((p) => <li>{p}</li>)}</ul></dd></div>
+          </dl>
+          <p class="lf-note">{labFeature.note}</p>
+          <ul class="chips">{labFeature.tools.map((t) => <li class="chip">{t}</li>)}</ul>
+        </div>
+      </article>
+
       <ol class="lab-list">
         {lab.map((l, i) => (
           <li class:list={['lab-item reveal', { 'has-img': l.image }]}>
@@ -673,6 +703,55 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ---------- Automation Lab ---------- */
   .lab { background-color: transparent; }
   .lab-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+
+  /* Featured: DXF to Revit family skill */
+  .lab-feature {
+    position: relative; overflow: hidden; margin-bottom: 16px; padding: 32px 34px 30px; border-radius: 16px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 45%);
+    border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+    box-shadow: 0 30px 60px -40px rgba(59, 191, 178, .55);
+  }
+  .lf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .lf-flag { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-ink); }
+  .lab-feature h3 { margin: 0 0 6px; font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem); line-height: 1.25; max-width: 32ch; }
+  .lf-flow { list-style: none; margin: 22px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; position: relative; counter-reset: st; }
+  .lf-flow::before { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+  .lf-flow li { position: relative; z-index: 1; display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); text-align: center; }
+  .lf-flow b { font-family: var(--mono); font-weight: 500; font-size: .82rem; color: var(--accent-ink); }
+  .lf-flow span { font-size: .8rem; color: var(--muted); line-height: 1.35; }
+  .lf-flow::after {
+    content: ''; position: absolute; top: 50%; left: 6%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 2;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent); opacity: 0;
+  }
+  .lf-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+  .lf-fig { margin: 0; position: relative; }
+  .lf-fig a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); background: #000; }
+  .lf-fig img { display: block; width: 100%; height: auto; transition: transform .6s var(--ease); }
+  .lf-fig a:hover img { transform: scale(1.03); }
+  .lf-fig figcaption { margin-top: 8px; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lf-fig.out figcaption { color: var(--accent-ink); }
+  .lf-text { margin-top: 18px; }
+  .lf-points { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .lf-points li::marker { color: var(--accent); }
+  .lf-note { margin: 0 0 16px; font-size: .9rem; color: var(--muted); border-left: 2px solid var(--bronze); padding-left: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lab-feature.in .lf-flow::after { animation: flow-dot 4.5s cubic-bezier(.6,0,.4,1) infinite .6s; }
+    @keyframes flow-dot { 0% { left: 6%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 94%; opacity: 0; } }
+    .lab-feature .lf-flow li { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+    .lab-feature.in .lf-flow li { opacity: 1; transform: none; }
+    .lab-feature.in .lf-flow li:nth-child(2) { transition-delay: .12s; }
+    .lab-feature.in .lf-flow li:nth-child(3) { transition-delay: .24s; }
+    .lab-feature.in .lf-flow li:nth-child(4) { transition-delay: .36s; }
+    .lab-feature.in .lf-flow li:nth-child(5) { transition-delay: .48s; }
+  }
+  html:not(.js) .lab-feature .lf-flow li { opacity: 1; transform: none; }
+  @media (max-width: 860px) {
+    .lab-feature { padding: 24px 20px; }
+    .lf-flow { grid-template-columns: 1fr; }
+    .lf-flow::before { left: 50%; right: auto; top: 8px; bottom: 8px; border-top: 0; border-left: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+    .lf-flow::after { display: none; }
+    .lf-pair { grid-template-columns: 1fr; }
+  }
   .lab-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px 30px; }
   .lab-item.has-img { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
   .lab-fig { margin: 0; }

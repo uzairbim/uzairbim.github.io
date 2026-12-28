@@ -83,3 +83,29 @@ export const lab: LabEntry[] = [
     alt: 'Dynamo graph with sliders for facade width, height, fin spacing, wave amplitude and panel size feeding a CPython3 node that creates wave facade elements in Revit.',
   },
 ];
+
+// Featured tool shown above the list: a Claude skill I built that turns
+// CAD shop-drawing DXFs into LOD 400 Revit families.
+export const labFeature = {
+  title: 'DXF shop drawings to an LOD 400 Revit family, with a Claude skill I built',
+  status: 'Used on a project' as const,
+  context: `${FSJ} · example: lift door jambs, elevation E1`,
+  problem: 'Fit-out shop drawings are produced from the Revit family, so every plan, section and elevation has to match the CAD shop drawing exactly: the same dimensions, joints, profiles, fixings and hatches. Modelling that by hand means reading every note, dimension and hidden fixing, and small details are easy to miss.',
+  steps: [
+    { k: 'DXF', t: 'Shop drawing' },
+    { k: 'Claude skill', t: 'Reads every line' },
+    { k: 'Dynamo', t: 'Script written' },
+    { k: 'Revit', t: 'LOD 400 family' },
+    { k: 'Check', t: 'Back against the DXF' },
+  ],
+  points: [
+    'Reads the whole DXF: blocks at any depth, dimensions, multileader notes, hatches, revision clouds and paper-space layouts, and lists anything it could not read.',
+    'Writes a Dynamo 2.6 script (IronPython) that builds the family in Revit 2021 as Casework, with every finish, substructure part and fixing as its own solid and material. The lift jamb example builds 916 solids.',
+    'Checks the model before delivery: every written dimension is measured in the model, every note is matched to the part under its arrow, and the drawn lines are compared with the model edges.',
+    'Closes the loop: DXF exports of the finished Revit views are compared line by line with the source drawing.',
+  ],
+  note: 'Each script is tested against a mock of the Revit 2021 API first; its first run in Revit, with the report it prints, is the final check.',
+  tools: ['Claude skill', 'Python', 'ezdxf', 'Dynamo', 'IronPython', 'Revit API'],
+  before: { src: '/uploads/showcase/dxf-skill-cad-elevation.png', alt: 'CAD shop drawing of three lift door surrounds: elevation E1 with jambs, head panels and skirting, and sections S and S2 through the jamb build-up.', label: 'In: DXF shop drawing' },
+  after: { src: '/uploads/showcase/dxf-skill-revit-dynamo.jpg', alt: 'Revit family editor with a 3D view of the three lift door surrounds, showing jambs, dark head panels, timber substructure and skirting, beside Dynamo with LIFT-JAMBS-E1_LOD400_R2021.dyn open: Run, Clear previous and origin shift inputs feed a "Build LIFT-JAMBS-E1 LOD 400 (916 solids)" Python node whose code lists each part with its material.', label: 'Out: Revit family built by the Dynamo script' },
+};
