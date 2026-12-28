@@ -88,8 +88,9 @@ export const lab: LabEntry[] = [
 // CAD shop-drawing DXFs into LOD 400 Revit families.
 export const labFeature = {
   title: 'DXF shop drawings to an LOD 400 Revit family, with a Claude skill I built',
-  status: 'Used on a project' as const,
-  context: `${FSJ} · example: lift door jambs, elevation E1`,
+  status: 'Sample' as const,
+  context: 'Sample: lift door jambs, elevation E1',
+  download: { href: '/downloads/dxf-to-revit-family-skill.zip', label: 'Download the skill (.zip, 135 KB)', note: 'Free to try. Includes the engine, the checking scripts, a small test drawing and its spec. Example drawings from real jobs are left out. Needs Python 3 with ezdxf, numpy, scipy, shapely, matplotlib and opencv-python; the script it writes targets Revit 2021 with Dynamo 2.6.' },
   problem: 'Fit-out shop drawings are produced from the Revit family, so every plan, section and elevation has to match the CAD shop drawing exactly: the same dimensions, joints, profiles, fixings and hatches. Modelling that by hand means reading every note, dimension and hidden fixing, and small details are easy to miss.',
   steps: [
     { k: 'DXF', t: 'Shop drawing' },
