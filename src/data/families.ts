@@ -54,4 +54,12 @@ export const families: Family[] = [
     types: '/uploads/families/shower-bench-family-types.jpg',
     typesAlt: 'Revit Family Types dialog for the shower cubicle bench family, type "Shower Cubicle Bench 850x300x450", listing ST-02 stone, TB-11 iroko, steel frame, plywood backing and screw materials, beside the 3D view.',
   },
+  {
+    id: 'lattice',
+    title: 'Decorative lattice screen door',
+    text: 'Four framed leaves, with a long vertical pull handle where the two centre leaves meet. Each leaf has a geometric star-and-hexagon lattice around a central panel of organic fretwork, with diamond lattice bands at the top and bottom and a solid base. The whole pattern is modelled as solid geometry, so it reads in 3D, elevations and sections.',
+    facts: ['4 leaves', 'Lattice modelled in 3D'],
+    image: '/uploads/families/lattice-screen-door.jpg',
+    alt: 'Isometric Revit view of a four-leaf decorative screen door in a timber finish: geometric star and hexagon lattice frames around panels of organic fretwork, diamond lattice bands at the top and bottom, and a long vertical pull handle between the two centre leaves.',
+  },
 ];
