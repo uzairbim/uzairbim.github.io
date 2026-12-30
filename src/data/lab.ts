@@ -16,6 +16,15 @@ const FSJ = 'Four Seasons Hotel Jeddah';
 
 export const lab: LabEntry[] = [
   {
+    title: 'CAD to Revit wall automation',
+    status: 'Used on a project',
+    context: 'Developed for a 28-floor project with 90 wall types in its legend',
+    solution: 'A Dynamo and Python tool for Revit 2021 that turns 2D CAD floor plans into BIM walls. It creates wall types from the project\'s CAD legend, including layers, materials, cut patterns and fire and acoustic data. It then places each wall and door opening in line with the linked drawing. A check-only mode reports drawing problems before anything is modelled.',
+    tools: ['Revit 2021', 'Dynamo', 'Python', 'Revit API', 'AutoCAD DXF'],
+    image: '/uploads/showcase/dynamo-cad-to-revit-walls.jpg',
+    alt: 'Dynamo graph for CAD to Revit walls: input groups for the floor plan DXF file, linked CAD name, level, height to level above, door name and opening sizes, plus fixed settings for plan scale, create walls or check only, replace earlier run and stopping walls at the level above, all feeding a "CAD to Revit walls" node and a report of walls and door openings built.',
+  },
+  {
     title: 'Purge unused types and materials, then add the project prefix',
     status: 'Used on a project',
     context: FSJ,
